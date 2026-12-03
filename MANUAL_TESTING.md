@@ -35,7 +35,9 @@ docker compose --project-directory sandbox up -d
 uv run python -m sandbox
 ```
 
-Clean up at the end:
+Clean up at the end. pipx upgrades `kaskade-qa` from the wheel's path, so once
+`uv build --clear` deletes that wheel, a leftover install makes
+`pipx upgrade-all` fail:
 
 ```bash
 docker compose --project-directory sandbox down -v
