@@ -19,8 +19,16 @@ ScreenResult = TypeVar("ScreenResult")
 KASKADE_URL = "https://github.com/sauljabin/kaskade"
 KASKADE_ISSUES_URL = f"{KASKADE_URL}/issues"
 SELECTED_TEXT_COPY_ACTION = "screen.copy_text"
-SELECTED_TEXT_COPY_SHORTCUT = "super+c" if sys.platform == "darwin" else "ctrl+shift+c"
-SELECTED_TEXT_COPY_KEY_DISPLAY = "cmd+c" if sys.platform == "darwin" else None
+
+
+def selected_text_copy_shortcut() -> tuple[str, str | None]:
+    """Return the selected-text copy key and its display for the current platform."""
+    if sys.platform == "darwin":
+        return "super+c", "cmd+c"
+    return "ctrl+shift+c", None
+
+
+SELECTED_TEXT_COPY_SHORTCUT, SELECTED_TEXT_COPY_KEY_DISPLAY = selected_text_copy_shortcut()
 
 
 @dataclass(frozen=True)

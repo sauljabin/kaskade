@@ -28,8 +28,8 @@ requires explicit approval of the prepared draft.
   the workflows in [Development](DEVELOPMENT.md#scripts). E2E tests require
   Docker; record an unavailable environment rather than claiming a pass.
 - [ ] Confirm successful [CI](.github/workflows/main.yml) for the final candidate,
-  including the supported Python and Linux/macOS matrix, packaging, and E2E
-  jobs. Refresh evidence for changes made during release preparation.
+  including the supported Python matrix, packaging, and E2E jobs. Refresh
+  evidence for changes made during release preparation.
 - [ ] Build and verify the wheel and source distribution using
   [Build Artifacts](DEVELOPMENT.md#build-artifacts). Install the wheel in an
   isolated environment and smoke-test `kaskade --version`,
