@@ -526,6 +526,29 @@ class TestDeserializer(unittest.TestCase):
                 MessageField.VALUE,
             )
 
+        self.assertEqual("Truncated Avro payload", str(raised.exception))
+        self.assertIsInstance(raised.exception.__cause__, EOFError)
+
+    @patch("kaskade.deserializers.confluent.SchemaRegistryClient")
+    def test_registry_avro_normalizes_invalid_union_index_error(self, mock_sr_client_class):
+        schema = mock_sr_client_class.return_value.get_schema.return_value
+        schema.schema_str = json.dumps(
+            {
+                "name": "User",
+                "type": "record",
+                "fields": [{"name": "name", "type": ["null", "string"]}],
+            }
+        )
+        schema.schema_type = "AVRO"
+        deserializer = RegistryDeserializer({})
+
+        with self.assertRaises(DeserializationError) as raised:
+            deserializer.deserialize(
+                b"\x00\x00\x00\x00\x00\x08",
+                "orders",
+                MessageField.VALUE,
+            )
+
         self.assertIsInstance(raised.exception.__cause__, IndexError)
 
     @patch("kaskade.deserializers.confluent.SchemaRegistryClient")
@@ -885,7 +908,8 @@ class TestDeserializer(unittest.TestCase):
         with self.assertRaises(DeserializationError) as raised:
             deserializer.deserialize(b"\xff", "orders", MessageField.VALUE)
 
-        self.assertIsInstance(raised.exception.__cause__, IndexError)
+        self.assertEqual("Truncated Avro payload", str(raised.exception))
+        self.assertIsInstance(raised.exception.__cause__, EOFError)
 
     def test_avro_deserialization_with_magic_byte(self):
         expected_value = {"name": "Pedro Pascal"}
