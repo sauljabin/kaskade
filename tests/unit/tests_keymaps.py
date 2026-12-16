@@ -1,4 +1,5 @@
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,14 +20,14 @@ from kaskade.admin import (
     ReviewOffsetResetScreen,
     ReviewTopicChangesScreen,
 )
-from kaskade.app import KaskadeApp
+from kaskade.app import KaskadeApp, selected_text_copy_bindings
 from kaskade.consumer import (
     ChunkSizeScreen,
     FilterRecordScreen,
     ListRecords,
     TopicScreen,
 )
-from kaskade.help import HelpableModalScreen, HelpScreen
+from kaskade.help import HelpableModalScreen, HelpScreen, selected_text_copy_shortcut
 from kaskade.keymaps import (
     KNOWN_BINDING_IDS,
 )
@@ -38,6 +39,32 @@ from kaskade.timeouts import TimeoutConfig
 from kaskade.widgets import KaskadeOptionList, KaskadeScrollableContainer, StretchyDataTable
 from tests import configure_admin_service
 from tests.unit import USER_FILES_DIRECTORY
+
+
+class TestSelectedTextCopyPlatform(unittest.TestCase):
+    def test_macos_copies_selected_text_with_cmd_c(self):
+        with patch.object(sys, "platform", "darwin"):
+            self.assertEqual(("super+c", "cmd+c"), selected_text_copy_shortcut())
+            bindings = selected_text_copy_bindings()
+
+        self.assertEqual(
+            [("super+c", "screen.copy_text", "cmd+c")],
+            [(binding.key, binding.action, binding.key_display) for binding in bindings],
+        )
+
+    def test_linux_copies_selected_text_with_ctrl_shift_c_and_shadows_cmd_c(self):
+        with patch.object(sys, "platform", "linux"):
+            self.assertEqual(("ctrl+shift+c", None), selected_text_copy_shortcut())
+            bindings = selected_text_copy_bindings()
+
+        self.assertEqual(
+            [
+                ("ctrl+shift+c", "screen.copy_text", None),
+                ("super+c", "ignore_selected_text_copy", None),
+            ],
+            [(binding.key, binding.action, binding.key_display) for binding in bindings],
+        )
+        self.assertTrue(bindings[1].system)
 
 
 class TestSettingsConfiguration(unittest.TestCase):

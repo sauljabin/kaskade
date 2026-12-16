@@ -5,6 +5,8 @@ what needs a person: a real terminal, readable screens, and the full flow
 against Kafka. Run them once per release candidate with the built wheel. They
 take about 30 minutes.
 
+CI runs only on Linux, so run them on macOS.
+
 Record the candidate commit, OS, terminal, and the result of each section. For a
 failure, add the command and its sanitized output.
 

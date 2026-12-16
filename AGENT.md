@@ -3,7 +3,9 @@
 ## Engineering and Documentation
 
 - Support Linux and macOS; keep paths, terminal input, and shell documentation
-  portable.
+  portable. CI runs only on Linux, because hosted macOS runners often fail to
+  start: unit tests patch `sys.platform` to cover each macOS branch, and
+  [Manual Testing](MANUAL_TESTING.md) covers macOS by hand.
 - CI tests only the oldest and newest supported Python versions, 3.11 and 3.15,
   to save time. Never add an intermediate version to a matrix; single-version
   jobs use one of the two. E2E runs once, on 3.15: unit tests already cover
