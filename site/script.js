@@ -52,6 +52,26 @@ async function loadRelease() {
   }
 }
 
+// The star count is social proof; without it the buttons still link to GitHub.
+async function loadStars() {
+  const counts = document.querySelectorAll("[data-stars]");
+  if (!counts.length) return;
+  try {
+    const response = await fetch("https://api.github.com/repos/sauljabin/kaskade", {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!response.ok) return;
+    const { stargazers_count: stars } = await response.json();
+    if (!Number.isInteger(stars) || stars < 1) return;
+    for (const count of counts) {
+      count.textContent = stars.toLocaleString("en");
+      count.hidden = false;
+    }
+  } catch {
+    // Offline or rate limited: keep the plain buttons.
+  }
+}
+
 // Each scene replays frames that scripts.demos recorded from the real app.
 // reset() shows the shell, steps(at) queues [delay, action] pairs, and finish()
 // restores the last frame, which is also the static screen without JavaScript.
@@ -274,3 +294,4 @@ async function setUpDemos() {
 setUpCopyButtons();
 setUpDemos();
 loadRelease();
+loadStars();
