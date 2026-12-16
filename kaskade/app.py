@@ -13,16 +13,45 @@ from textual.screen import Screen
 
 from kaskade.help import (
     HELP_BINDING,
-    SELECTED_TEXT_COPY_KEY_DISPLAY,
-    SELECTED_TEXT_COPY_SHORTCUT,
+    SELECTED_TEXT_COPY_ACTION,
     HelpScreen,
     contextual_help,
+    selected_text_copy_shortcut,
 )
 from kaskade.keymaps import NAVIGATION_BINDING_IDS
 from kaskade.settings import AppSettings, load_settings
 from kaskade.themes import KASKADE_THEMES, parse_custom_themes, resolve_theme
 
 KASKADE_COMMAND_ID_PREFIX = "kaskade."
+
+
+def selected_text_copy_bindings() -> list[Binding]:
+    """Bind selected-text copy, shadowing Textual's macOS alias on other platforms."""
+    shortcut, key_display = selected_text_copy_shortcut()
+    bindings = [
+        Binding(
+            shortcut,
+            SELECTED_TEXT_COPY_ACTION,
+            "Copy Selected Text",
+            key_display=key_display,
+            show=False,
+            priority=True,
+            tooltip="Copy only the text selected on the current screen.",
+        )
+    ]
+    if sys.platform != "darwin":
+        bindings.append(
+            Binding(
+                "super+c",
+                "ignore_selected_text_copy",
+                "Copy Selected Text",
+                show=False,
+                priority=True,
+                system=True,
+                tooltip="Use Ctrl+Shift+C to copy selected text on Linux.",
+            )
+        )
+    return bindings
 
 
 def _rich_color(color: str) -> str:
@@ -50,30 +79,7 @@ class KaskadeApp(App, inherit_bindings=False):
             tooltip="Quit Kaskade and return to the command prompt.",
             id="app.quit",
         ),
-        Binding(
-            SELECTED_TEXT_COPY_SHORTCUT,
-            "screen.copy_text",
-            "Copy Selected Text",
-            key_display=SELECTED_TEXT_COPY_KEY_DISPLAY,
-            show=False,
-            priority=True,
-            tooltip="Copy only the text selected on the current screen.",
-        ),
-        *(
-            [
-                Binding(
-                    "super+c",
-                    "ignore_selected_text_copy",
-                    "Copy Selected Text",
-                    show=False,
-                    priority=True,
-                    system=True,
-                    tooltip="Use Ctrl+Shift+C to copy selected text on Linux.",
-                )
-            ]
-            if sys.platform != "darwin"
-            else []
-        ),
+        *selected_text_copy_bindings(),
         Binding(
             "?,f1",
             "toggle_help",
