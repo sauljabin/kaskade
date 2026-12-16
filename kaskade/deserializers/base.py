@@ -182,8 +182,13 @@ def _has_registry_header(data: bytes) -> bool:
 
 
 def _deserialize_avro(deserialize: Callable[..., Any], *args: Any) -> Any:
+    """Decode with fastavro, which signals a truncated payload with an often
+    empty EOFError and an out-of-range union or enum index with IndexError."""
     try:
         return deserialize(*args)
+    except EOFError as ex:
+        detail = f": {ex}" if str(ex) else ""
+        raise DeserializationError(f"Truncated Avro payload{detail}") from ex
     except IndexError as ex:
         raise DeserializationError(str(ex)) from ex
 
